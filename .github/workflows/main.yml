@@ -22,7 +22,12 @@ jobs:
         with:
           node-version: 20
       - run: npm ci
-      - run: npm run build
+
+      - name: Build GitHub Pages site
+        run: npm run build
+        env:
+          VITE_META_CONVERSIONS_ENDPOINT: https://nortecon.pages.dev/api/conversions
+
       - uses: actions/configure-pages@v4
       - uses: actions/upload-pages-artifact@v3
         with:

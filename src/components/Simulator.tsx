@@ -40,7 +40,8 @@ interface ConversionEventPayload {
 }
 
 const NORTECON_CRM_API_KEY = import.meta.env.VITE_NORTECON_CRM_API_KEY;
-const META_CONVERSIONS_ENDPOINT = "/api/conversions";
+const META_CONVERSIONS_ENDPOINT =
+  import.meta.env.VITE_META_CONVERSIONS_ENDPOINT || "/api/conversions";
 
 const LEAD_WEBHOOK_DESTINATIONS: LeadWebhookDestination[] = [
   {
@@ -103,29 +104,27 @@ const sendLeadToDestinations = (payload: Record<string, string>) => {
   });
 };
 
-const sendConversionEvent = (payload: ConversionEventPayload) => {
+const sendConversionEvent = async (payload: ConversionEventPayload) => {
   console.log("Conversao registrada para envio", { eventId: payload.eventId });
 
-  fetch(META_CONVERSIONS_ENDPOINT, {
+  const response = await fetch(META_CONVERSIONS_ENDPOINT, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
     body: JSON.stringify(payload),
     keepalive: true,
-  })
-    .then((response) => {
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
-      }
+  });
+  const responseBody = await response.json().catch(() => null);
 
-      console.log("Conversao enviada para Meta CAPI", {
-        status: response.status,
-      });
-    })
-    .catch((error) => {
-      console.error("Erro ao enviar conversao para Meta CAPI:", error);
-    });
+  if (!response.ok) {
+    throw new Error(`Meta CAPI HTTP ${response.status}: ${JSON.stringify(responseBody)}`);
+  }
+
+  console.log("Conversao enviada para Meta CAPI", {
+    status: response.status,
+    response: responseBody,
+  });
 };
 
 const Simulator = () => {
@@ -205,7 +204,7 @@ const Simulator = () => {
     setCurrentStep(currentStep - 1);
   };
 
-  const handleFinish = () => {
+  const handleFinish = async () => {
     if (isSubmitting) return;
     
     setIsSubmitting(true);
@@ -265,16 +264,21 @@ const Simulator = () => {
     sessionStorage.setItem("nortecon_pixel_payload", JSON.stringify(pixelPayload));
     sessionStorage.setItem("nortecon_meta_event_id", metaEventId);
 
-    // Navega IMEDIATAMENTE para página de obrigado
-    navigate("/obrigado", { state: { propertyType: creditType, pixelPayload, metaEventId } });
-
+    // Confirma o envio server-side antes de exibir a página de obrigado.
     sendLeadToDestinations(leadPayload);
-    sendConversionEvent({
-      eventId: metaEventId,
-      eventSourceUrl: metaEventSourceUrl,
-      leadPayload,
-      pixelPayload,
-    });
+
+    try {
+      await sendConversionEvent({
+        eventId: metaEventId,
+        eventSourceUrl: metaEventSourceUrl,
+        leadPayload,
+        pixelPayload,
+      });
+    } catch (error) {
+      console.error("Erro ao enviar conversao para Meta CAPI:", error);
+    } finally {
+      navigate("/obrigado", { state: { propertyType: creditType, pixelPayload, metaEventId } });
+    }
   };
 
   const renderStep = () => {

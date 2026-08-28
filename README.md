@@ -62,7 +62,10 @@ This project is built with:
 
 ## How can I deploy this project?
 
-Simply open [Lovable](https://lovable.dev/projects/821f1471-b1bc-4afa-8d18-a07ca7d7fe47) and click on Share -> Publish.
+The frontend is deployed to GitHub Pages by `.github/workflows/main.yml`. The
+static build calls the existing conversions backend at
+`https://nortecon.pages.dev/api/conversions`, where the Meta token remains stored
+as a server-side Cloudflare secret and is never embedded in the browser bundle.
 
 ## Can I connect a custom domain to my Lovable project?
 
