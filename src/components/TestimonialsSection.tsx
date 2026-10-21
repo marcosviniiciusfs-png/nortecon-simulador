@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef, useCallback } from "react";
 import { Button } from "@/components/ui/button";
-import { Volume2, VolumeX } from "lucide-react";
+import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Play, X } from "lucide-react";
 
 const TestimonialsSection = () => {
   const scrollToSimulator = () => {
@@ -10,25 +11,24 @@ const TestimonialsSection = () => {
     }
   };
 
-  const videos = ["/videos/1_1.mp4", "/videos/3_1.mp4", "/videos/Design_sem_nome.mp4"];
-  const [activeAudioIndex, setActiveAudioIndex] = useState<number | null>(null);
+  // Os quadros tocam uma prévia curta e leve; o vídeo completo só carrega ao abrir.
+  const videos = [
+    "3_1",
+    "Design_sem_nome",
+    "depoimento-1",
+    "depoimento-2",
+    "depoimento-3",
+    "depoimento-4",
+    "depoimento-5",
+  ].map((name) => ({
+    full: `/videos/${name}.mp4`,
+    preview: `/videos/previa/${name}.mp4`,
+  }));
+  const [openVideoIndex, setOpenVideoIndex] = useState<number | null>(null);
   const [isVisible, setIsVisible] = useState(false);
-  const [loadingStates, setLoadingStates] = useState<boolean[]>([true, true, true]);
+  const [loadingStates, setLoadingStates] = useState<boolean[]>(videos.map(() => true));
   const sectionRef = useRef<HTMLElement>(null);
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
-
-  const handleVideoClick = (index: number) => {
-    if (activeAudioIndex === index) {
-      setActiveAudioIndex(null);
-    } else {
-      setActiveAudioIndex(index);
-    }
-  };
-
-  const toggleMute = (e: React.MouseEvent, index: number) => {
-    e.stopPropagation();
-    handleVideoClick(index);
-  };
 
   const handleVideoLoaded = useCallback((index: number) => {
     setLoadingStates(prev => {
@@ -51,15 +51,6 @@ const TestimonialsSection = () => {
       });
     }
   }, [isVisible]);
-
-  // Controlar mute/unmute quando o usuário clica
-  useEffect(() => {
-    videoRefs.current.forEach((video, index) => {
-      if (video) {
-        video.muted = activeAudioIndex !== index;
-      }
-    });
-  }, [activeAudioIndex]);
 
   // Intersection Observer para lazy loading da seção
   useEffect(() => {
@@ -100,23 +91,21 @@ const TestimonialsSection = () => {
           </Button>
         </div>
 
-        {/* Grid de 3 Vídeos */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 mt-16">
+        {/* Grid de Vídeos: prévia sem som; clique abre o vídeo completo */}
+        <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-4 -mx-4 px-4 mt-16 md:mx-auto md:px-0 md:pb-0 md:overflow-visible md:flex-wrap md:justify-center md:gap-6 max-w-5xl">
           {videos.map((video, index) => (
-            <div
-              key={index}
-              onClick={() => handleVideoClick(index)}
-              className={`relative rounded-2xl overflow-hidden shadow-xl cursor-pointer transition-all duration-300 ${
-                activeAudioIndex === index 
-                  ? "ring-4 ring-primary scale-[1.02]" 
-                  : "hover:scale-[1.01] hover:shadow-2xl"
-              }`}
+            <button
+              key={video.full}
+              type="button"
+              onClick={() => setOpenVideoIndex(index)}
+              aria-label="Assistir depoimento completo"
+              className="group relative shrink-0 w-[75%] sm:w-[45%] md:w-[calc((100%-3rem)/3)] snap-center rounded-2xl overflow-hidden shadow-xl cursor-pointer transition-all duration-300 hover:scale-[1.01] hover:shadow-2xl text-left"
             >
               {isVisible ? (
                 <>
                   <video
                     ref={(el) => { videoRefs.current[index] = el; }}
-                    src={video}
+                    src={video.preview}
                     autoPlay
                     muted
                     loop
@@ -139,21 +128,38 @@ const TestimonialsSection = () => {
                   <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
                 </div>
               )}
-              <button
-                onClick={(e) => toggleMute(e, index)}
-                className={`absolute bottom-4 right-4 z-10 p-3 rounded-full shadow-lg transition-all hover:scale-110 ${
-                  activeAudioIndex === index
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-black/60 hover:bg-black/80 text-white"
-                }`}
-                aria-label={activeAudioIndex === index ? "Desativar som" : "Ativar som"}
-              >
-                {activeAudioIndex === index ? <Volume2 size={20} /> : <VolumeX size={20} />}
-              </button>
-            </div>
+              <div className="absolute inset-0 bg-black/10 group-hover:bg-black/20 transition-colors" />
+              <span className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 rounded-full bg-primary text-primary-foreground px-5 py-3 font-semibold shadow-lg transition-transform group-hover:scale-105">
+                <Play size={18} className="fill-current" />
+                Assistir
+              </span>
+            </button>
           ))}
         </div>
       </div>
+
+      {/* Vídeo completo com som */}
+      <Dialog open={openVideoIndex !== null} onOpenChange={(open) => !open && setOpenVideoIndex(null)}>
+        <DialogContent className="w-auto max-w-[95vw] border-0 bg-black p-0 sm:rounded-2xl overflow-hidden [&>button:last-child]:hidden">
+          <DialogTitle className="sr-only">Depoimento</DialogTitle>
+          {openVideoIndex !== null && (
+            <video
+              key={videos[openVideoIndex].full}
+              src={videos[openVideoIndex].full}
+              autoPlay
+              controls
+              playsInline
+              className="block max-h-[90vh] max-w-[95vw] w-auto h-auto"
+            />
+          )}
+          <DialogClose
+            className="absolute right-3 top-3 z-10 rounded-full bg-black/60 p-2 text-white hover:bg-black/80 focus:outline-none"
+            aria-label="Fechar vídeo"
+          >
+            <X size={22} />
+          </DialogClose>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 };

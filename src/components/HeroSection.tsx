@@ -21,7 +21,7 @@ const HeroSection = ({ onSimulateClick }: HeroSectionProps) => {
           <div className="space-y-6">
             <div className="inline-block">
               <p className="text-primary text-sm font-semibold uppercase tracking-wider mb-2">
-                + DE 1000 SIMULAÇÕES REALIZADAS
+                + DE 10.000 SIMULAÇÕES REALIZADAS
               </p>
             </div>
             

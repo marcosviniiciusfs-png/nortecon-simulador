@@ -31,7 +31,7 @@ interface LeadWebhookDestination {
   getHeaders?: () => Record<string, string>;
 }
 
-const PROPERTY_TYPES = ["Imóvel", "Veículo", "Moto", "Caminhão", "Maquinário", "Embarcação"];
+const PROPERTY_TYPES = ["Imóvel", "Veículo", "Moto", "Caminhão", "Maquinário", "Embarcação", "Capital de Giro"];
 interface ConversionEventPayload {
   eventId: string;
   eventSourceUrl: string;
