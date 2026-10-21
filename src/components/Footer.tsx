@@ -56,7 +56,7 @@ const Footer = () => {
               <div className="flex items-start gap-3">
                 <MapPin className="w-5 h-5 mt-1 flex-shrink-0" />
                 <div>
-                  <p>Rua do comércio II, 90 - Parque dez de novembro</p>
+                  <p>Av. Des. João Machado, 4857 - Flores, Manaus - AM, 69029-520</p>
                 </div>
               </div>
             </div>
