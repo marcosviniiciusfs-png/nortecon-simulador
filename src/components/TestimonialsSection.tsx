@@ -13,6 +13,7 @@ const TestimonialsSection = () => {
 
   // Os quadros tocam uma prévia curta e leve; o vídeo completo só carrega ao abrir.
   const videos = [
+    "depoimento-6",
     "3_1",
     "Design_sem_nome",
     "depoimento-1",
@@ -20,7 +21,6 @@ const TestimonialsSection = () => {
     "depoimento-3",
     "depoimento-4",
     "depoimento-5",
-    "depoimento-6",
   ].map((name) => ({
     full: `/videos/${name}.mp4`,
     preview: `/videos/previa/${name}.mp4`,
