@@ -20,6 +20,7 @@ const TestimonialsSection = () => {
     "depoimento-3",
     "depoimento-4",
     "depoimento-5",
+    "depoimento-6",
   ].map((name) => ({
     full: `/videos/${name}.mp4`,
     preview: `/videos/previa/${name}.mp4`,
